@@ -5,30 +5,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>НекстДжен ИИ</title>
   <style>
+    :root {
+      --bg: #0f1115;
+      --bg-glow-a: rgba(255, 255, 255, 0.06);
+      --bg-glow-b: rgba(255, 255, 255, 0.035);
+      --glass: rgba(26, 29, 35, 0.72);
+      --glass-elevated: rgba(34, 38, 46, 0.86);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #f5f6f8;
+      --muted: rgba(245, 246, 248, 0.64);
+      --white: #ffffff;
+      --white-text: #101216;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, var(--bg-glow-a), transparent 44%),
+        radial-gradient(circle at 84% 78%, var(--bg-glow-b), transparent 52%),
+        var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
+
     main {
       max-width: 840px;
       margin: 0 auto;
-      padding: 48px 20px 120px;
+      padding: 72px 20px 120px;
     }
+
+    .hero-panel {
+      padding: 36px;
+      border-radius: 24px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      margin-bottom: 12px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    main h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4.5vw, 44px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--white);
+    }
+
+    main p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
     #chat-toggle {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      padding: 12px 16px;
+      padding: 12px 18px;
       border-radius: 999px;
-      border: 0;
-      background: #2563eb;
-      color: #fff;
+      border: 1px solid var(--border-strong);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--white);
       font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
+
+    #chat-toggle:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
     #chat-box {
       display: none;
       position: fixed;
@@ -37,80 +108,159 @@
       width: min(380px, calc(100vw - 32px));
       height: 480px;
       flex-direction: column;
-      background: #111827;
-      border: 1px solid #334155;
-      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       overflow: hidden;
+      box-shadow: var(--shadow);
     }
+
     #chat-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 14px;
-      background: #1e293b;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
       font-weight: 600;
+      font-size: 14px;
+      color: var(--white);
     }
+
     #chat-header button {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
       background: transparent;
-      color: #cbd5e1;
-      border: 0;
+      color: var(--muted);
+      border: 1px solid transparent;
       font-size: 18px;
+      line-height: 1;
       cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
+
+    #chat-header button:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border);
+    }
+
     #chat-messages {
       flex: 1;
-      padding: 12px;
+      padding: 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
     }
+
     .msg {
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 10px 13px;
+      border-radius: 15px;
       max-width: 85%;
+      font-size: 14px;
+      line-height: 1.5;
       white-space: pre-wrap;
+      word-break: break-word;
     }
+
     .msg.user {
       align-self: flex-end;
-      background: #2563eb;
+      background: var(--white);
+      color: var(--white-text);
+      font-weight: 500;
+      border-bottom-right-radius: 5px;
     }
+
     .msg.bot {
       align-self: flex-start;
-      background: #1f2937;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
     }
+
     #chat-form {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px;
-      background: #1e293b;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid var(--border);
     }
+
     #chat-input {
       flex: 1 1 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 17, 21, 0.68);
+      color: var(--white);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
+
+    #chat-input::placeholder {
+      color: var(--muted);
+    }
+
+    #chat-input:focus {
+      border-color: var(--border-strong);
+      background: rgba(15, 17, 21, 0.92);
+    }
+
     #chat-form button {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 0;
-      background: #2563eb;
-      color: #fff;
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--white-text);
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
+
+    #chat-form button[type="submit"]:hover {
+      background: #e6e8ec;
+    }
+
     #voice-assistant-btn {
-      background: #0f766e !important;
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: var(--white) !important;
+      border-color: var(--border) !important;
+    }
+
+    #voice-assistant-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15) !important;
+      border-color: var(--border-strong) !important;
+    }
+
+    #voice-assistant-btn.is-listening {
+      background: rgba(255, 255, 255, 0.24) !important;
+      border-color: var(--white) !important;
+    }
+
+    #voice-assistant-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>НекстДжен ИИ</h1>
-    <p>Добре дошли в уебсайта на НекстДжен ИИ.</p>
+    <section class="hero-panel">
+      <span class="hero-kicker">Минималистичен интерфейс</span>
+      <h1>НекстДжен ИИ</h1>
+      <p>Добре дошли в уебсайта на НекстДжен ИИ.</p>
+    </section>
   </main>
 
   <button id="chat-toggle" type="button" onclick="toggleChat()">💬 Чат</button>
@@ -212,6 +362,7 @@
             return;
           }
           listening = true;
+          voiceBtn.classList.add("is-listening");
           voiceBtn.textContent = "Слушам...";
           recognition.start();
         });
@@ -228,6 +379,7 @@
 
         recognition.addEventListener("end", () => {
           listening = false;
+          voiceBtn.classList.remove("is-listening");
           voiceBtn.textContent = "Говори с асистента";
         });
       }
